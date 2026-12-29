@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Loop — Verified Peer-to-Peer Campus Gear Rental</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+
+  <!-- Live Connectivity Bar -->
+  <div id="netBar" class="net-bar">
+    <div><span class="net-dot"></span><span id="netText">Online · Campus Loop Wi-Fi Sync Active</span></div>
+    <div>36 Certified Hyderabad Colleges</div>
+  </div>
+
+  <!-- Two-Step Institutional Verification Gate -->
+  <section id="authGate" class="gate-wrap">
+    <div class="gate-card">
+      <div class="brand-badge">Campus Loop · Greater Hyderabad Network</div>
+      <h1>Student Verification Gate</h1>
+      <p class="gate-sub">Personal email domains (Gmail, Yahoo, Outlook) are blocked. Sign in with your institutional college email.</p>
+
+      <!-- Step 1: Institutional Email -->
+      <div id="stepEmail">
+        <label class="field-label" for="collegeEmail">Institutional College Email</label>
+        <input id="collegeEmail" class="input" type="email" placeholder="e.g., 25071a04r8@vnrvjiet.in" />
+        <div class="helper-row">
+          <span>Supports 36 certified Hyderabad domains</span>
+          <button type="button" class="link-btn" id="fillDemoEmail">Autofill sample email</button>
+        </div>
+        <div style="margin-top: 14px;">
+          <button type="button" class="btn btn-primary" id="sendOtpBtn">Send 6-Digit Verification OTP</button>
+        </div>
+      </div>
+
+      <!-- Step 2: 6-Digit OTP -->
+      <div id="stepOtp" class="hidden">
+        <div class="alert alert-info" id="otpBanner"></div>
+        <label class="field-label" style="margin-top: 14px;">Enter 6-Digit OTP</label>
+        <div class="otp-grid" id="otpInputs">
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+        </div>
+        <div class="helper-row" style="margin-bottom: 14px;">
+          <button type="button" class="link-btn" id="backToEmail">Change email</button>
+          <button type="button" class="link-btn" id="fillDemoOtp">Paste generated OTP</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="verifyOtpBtn">Verify &amp; Enter Marketplace</button>
+      </div>
+
+      <div id="gateError" class="alert alert-error hidden"></div>
+    </div>
+  </section>
+
+  <!-- Main Authenticated App -->
+  <main id="mainApp" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="logo-circle">CL</div>
+        <div>
+          <div style="font-weight: 800; font-size: 16px;">Campus Loop</div>
+          <div id="verifiedUserTag" style="font-size: 12px; color: var(--muted);"></div>
+        </div>
+      </div>
+      <select id="collegeSelect" class="college-select" aria-label="Select Certified Hyderabad College"></select>
+    </header>
+
+    <!-- Explore View -->
+    <section id="exploreView">
+      <div class="zone-strip" id="zoneStrip"></div>
+
+      <div class="chips" id="categoryChips">
+        <button class="chip active" data-cat="All">All Gear</button>
+        <button class="chip" data-cat="Calculators">Calculators</button>
+        <button class="chip" data-cat="Lab Kits">Lab Kits</button>
+        <button class="chip" data-cat="Hardware">Project Hardware</button>
+        <button class="chip" data-cat="Textbooks">Textbooks</button>
+      </div>
+
+      <div id="feedGrid" class="grid"></div>
+    </section>
+
+    <!-- Mobile Profile & 4-Milestone View -->
+    <section id="profileView" class="hidden">
+      <div class="profile-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h2 style="font-size: 18px; font-weight: 800;" id="profileName">Verified Student</h2>
+            <p style="font-size: 13px; color: var(--muted);" id="profileCollege"></p>
+          </div>
+          <span id="milestonePct" class="brand-badge" style="margin:0;">75% Complete</span>
+        </div>
+
+        <div class="progress-track">
+          <div id="milestoneBar" class="progress-fill" style="width: 75%;"></div>
+        </div>
+
+        <h3 style="font-size: 14px; font-weight: 700; margin-bottom: 10px;">4-Milestone Trust Progress</h3>
+        <div id="milestoneList"></div>
+      </div>
+
+      <div class="profile-card">
+        <h3 style="font-size: 15px; font-weight: 800; margin-bottom: 10px;">My Active Rentals &amp; Locker PINs</h3>
+        <div id="myRentalsList" style="font-size: 13px; color: var(--muted);">No active bookings yet. Reserve any item from the campus feed.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button class="nav-btn active" data-tab="explore">Explore Feed</button>
+    <button class="nav-btn" id="openListModalBtn">+ List Item</button>
+    <button class="nav-btn" data-tab="profile">Profile (3/4)</button>
+  </nav>
+
+  <!-- Multi-Photo List Item Modal -->
+  <div id="listModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="font-size:18px; font-weight:800;">List Academic Gear</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeListModal">Close</button>
+      </div>
+
+      <label class="field-label">Item Title</label>
+      <input id="itemTitle" class="input" placeholder="e.g., Casio fx-991EX Scientific Calculator" style="margin-bottom:10px;" />
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+        <div>
+          <label class="field-label">Category</label>
+          <select id="itemCat" class="input">
+            <option>Calculators</option>
+            <option>Lab Kits</option>
+            <option>Hardware</option>
+            <option>Textbooks</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Daily Rate (₹)</label>
+          <input id="itemPrice" class="input" type="number" min="10" value="35" />
+        </div>
+      </div>
+
+      <label class="field-label">Handoff Mode (Smart Locker / Shuttle)</label>
+      <input id="itemHandoff" class="input" value="Smart Locker Station #04 · Box B-2" style="margin-bottom:10px;" />
+
+      <label class="field-label">Photos (Drag &amp; drop multiple images, tap thumbnail for cover)</label>
+      <div id="dropZone" class="drop-zone">
+        <div style="font-weight:700; font-size:13px;">Drop equipment photos here or click to browse</div>
+        <div style="font-size:11px; color:var(--muted); margin-top:4px;">Supports multiple JPG/PNG angles</div>
+        <input id="photoInput" type="file" accept="image/*" multiple class="hidden" />
+      </div>
+      <div id="thumbGrid" class="thumb-grid"></div>
+
+      <button type="button" class="btn btn-primary" id="publishItemBtn">Publish to Campus Feed</button>
+    </div>
+  </div>
+
+  <!-- Full-Screen Image Gallery Modal -->
+  <div id="galleryModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:560px; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong id="galleryTitle" style="font-size:15px;"></strong>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeGallery">Close</button>
+      </div>
+      <img id="galleryImg" src="" alt="Equipment inspection view" style="width:100%; max-height:360px; object-fit:contain; border-radius:12px; background:#0f172a;" />
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="galPrev">&larr; Prev Angle</button>
+        <span id="galCounter" style="font-size:12px; font-weight:700; color:var(--muted);"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="galNext">Next Angle &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
