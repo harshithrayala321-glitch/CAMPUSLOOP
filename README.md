@@ -25,7 +25,7 @@ Campus Loop is a peer-to-peer academic gear rental platform connecting verified 
 
 Because Campus Loop enforces student accountability, **personal email domains (`@gmail.com`, `@yahoo.com`) are blocked at the door.**
 
-1. **Open the live app:** [rayalaharshith.github.io/campus-loop/](https://rayalaharshith.github.io/campus-loop/)
+1. **Open the live app:** [rayalaharshith.github.io/campus-loop/](https://rayalaharshith321.github.io/campus-loop/)
 2. **Pass the Gate:**
    - Enter any supported Hyderabad institutional email (e.g., `student@vnrvjiet.in` or `test@cbit.ac.in`).
    - Enter any 6-digit OTP (e.g., `582194`).
