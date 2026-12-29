@@ -12,7 +12,6 @@ Campus Loop is a peer-to-peer academic gear rental platform connecting verified 
 
 ## The Concept Visual
 
-<picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/campus-loop-dashboard.png">
   <img src="assets/campus-loop-dashboard.png" alt="Campus Loop Dashboard: 36-college campus network map on the left, active exchange and locker approval on the right.">
 </picture>
