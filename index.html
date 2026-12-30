@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Loop — Verified Peer-to-Peer Campus Gear Rental</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #ccfbf1;
+      --amber-soft: #fef3c7;
+      --amber-dark: #92400e;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success-soft: #dcfce7;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    .net-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #0f172a;
+      color: #f8fafc;
+      transition: background 0.25s ease;
+    }
+    .net-bar.offline { background: var(--danger); }
+    .net-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-right: 6px;
+    }
+    .net-bar.offline .net-dot { background: #fef08a; }
+
+    .gate-wrap {
+      min-height: calc(100vh - 34px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .gate-card h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .gate-sub { color: var(--muted); font-size: 14px; margin: 6px 0 20px; }
+
+    .field-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: var(--surface);
+    }
+    .input:focus { border-color: var(--primary); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.2s ease;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-ghost {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-sm { width: auto; padding: 8px 12px; font-size: 12px; border-radius: 10px; white-space: nowrap; }
+
+    .helper-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .alert-error { background: var(--danger-soft); color: var(--danger); }
+    .alert-info { background: var(--primary-soft); color: var(--primary-dark); }
+
+    .otp-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+    .otp-box {
+      width: 100%;
+      height: 48px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+    }
+    .otp-box:focus { border-color: var(--primary); }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 16px 88px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .topbar-title { display: flex; align-items: center; gap: 10px; }
+    .logo-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .alert-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .alert-pill.has-unread {
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+      border-color: #fcd34d;
+    }
+    .college-select {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      max-width: 280px;
+    }
+
+    .zone-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .zone-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+    }
+    .zone-pill strong { display: block; font-size: 13px; color: var(--text); margin-top: 2px; }
+
+    .request-board {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .request-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .request-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .request-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+    }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .carousel {
+      position: relative;
+      height: 190px;
+      background: #e2e8f0;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+    .carousel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: zoom-in;
+      display: block;
+    }
+    .car-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .car-prev { left: 8px; }
+    .car-next { right: 8px; }
+    .car-dots {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.45);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .car-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+    }
+    .car-dot.active { background: #fff; }
+    .photo-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .card-desc { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .handoff-tag {
+      font-size: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .card-footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .price { font-size: 17px; font-weight: 800; }
+    .price span { font-size: 12px; font-weight: 500; color: var(--muted); }
+
+    .shimmer-card {
+      height: 320px;
+      border-radius: var(--radius);
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .progress-track {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 16px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+    .milestone-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .milestone-done { background: var(--success-soft); border-color: #bbf7d0; }
+    .notif-unread { background: var(--amber-soft); border-color: #fcd34d; color: var(--text); }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 16px;
+      z-index: 50;
+    }
+    .nav-btn {
+      flex: 1;
+      max-width: 180px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary-dark); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 22px;
+    }
+    .drop-zone {
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      background: var(--surface-alt);
+      cursor: pointer;
+      margin: 8px 0 12px;
+    }
+    .drop-zone.dragover { border-color: var(--primary); background: var(--primary-soft); }
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .thumb {
+      position: relative;
+      height: 64px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .thumb.cover { border-color: var(--primary); }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb span {
+      position: absolute;
+      bottom: 2px;
+      left: 2px;
+      right: 2px;
+      background: rgba(15, 118, 110, 0.9);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      text-align: center;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="netBar" class="net-bar">
+    <div><span class="net-dot"></span><span id="netText">Online · Campus Loop Wi-Fi Sync Active</span></div>
+    <div>36 Certified Hyderabad Colleges</div>
+  </div>
+
+  <!-- Two-Step Institutional Verification Gate -->
+  <section id="authGate" class="gate-wrap">
+    <div class="gate-card">
+      <div class="brand-badge">Campus Loop · Greater Hyderabad Network</div>
+      <h1>Student Verification Gate</h1>
+      <p class="gate-sub">Personal email domains (Gmail, Yahoo, Outlook) are blocked. Sign in with your institutional college email.</p>
+
+      <div id="stepEmail">
+        <label class="field-label" for="collegeEmail">Institutional College Email</label>
+        <input id="collegeEmail" class="input" type="email" placeholder="e.g., 25071a04r8@vnrvjiet.in" />
+        <div class="helper-row">
+          <span>Supports 36 certified Hyderabad domains</span>
+          <button type="button" class="link-btn" id="fillDemoEmail">Autofill sample email</button>
+        </div>
+        <div style="margin-top: 14px;">
+          <button type="button" class="btn btn-primary" id="sendOtpBtn">Send 6-Digit Verification OTP</button>
+        </div>
+      </div>
+
+      <div id="stepOtp" class="hidden">
+        <div class="alert alert-info" id="otpBanner"></div>
+        <label class="field-label" style="margin-top: 14px;">Enter 6-Digit OTP</label>
+        <div class="otp-grid" id="otpInputs">
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+        </div>
+        <div class="helper-row" style="margin-bottom: 14px;">
+          <button type="button" class="link-btn" id="backToEmail">Change email</button>
+          <button type="button" class="link-btn" id="fillDemoOtp">Paste test OTP (582194)</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="verifyOtpBtn">Verify &amp; Enter Marketplace</button>
+      </div>
+
+      <div id="gateError" class="alert alert-error hidden"></div>
+    </div>
+  </section>
+
+  <!-- Main Authenticated App -->
+  <main id="mainApp" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="logo-circle">CL</div>
+        <div>
+          <div style="font-weight: 800; font-size: 16px;">Campus Loop</div>
+          <div id="verifiedUserTag" style="font-size: 12px; color: var(--muted);"></div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button type="button" id="alertsPillBtn" class="alert-pill">Alerts (0)</button>
+        <select id="collegeSelect" class="college-select" aria-label="Select Certified Hyderabad College"></select>
+      </div>
+    </header>
+
+    <!-- Explore View -->
+    <section id="exploreView">
+      <div class="zone-strip" id="zoneStrip"></div>
+
+      <!-- Gear Needed Request Board -->
+      <div class="request-board">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <div>
+            <strong style="font-size:14px;">Needed on Campus (Peer Broadcast)</strong>
+            <div style="font-size:12px; color:var(--muted);">Have an item a classmate needs? Fulfill it to auto-list and notify them.</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="openRequestModalBtn">+ Request Gear</button>
+        </div>
+        <div id="requestsList" class="request-grid"></div>
+      </div>
+
+      <div class="chips" id="categoryChips">
+        <button class="chip active" data-cat="All">All Gear</button>
+        <button class="chip" data-cat="Calculators">Calculators</button>
+        <button class="chip" data-cat="Lab Kits">Lab Kits</button>
+        <button class="chip" data-cat="Hardware">Project Hardware</button>
+        <button class="chip" data-cat="Textbooks">Textbooks</button>
+      </div>
+
+      <div id="feedGrid" class="grid"></div>
+    </section>
+
+    <!-- Mobile Profile, Alerts Inbox & 4-Milestone View -->
+    <section id="profileView" class="hidden">
+      <div class="profile-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="font-size: 15px; font-weight: 800;">Lender &amp; Request Alerts Inbox</h3>
+          <button type="button" class="link-btn" id="markReadBtn">Mark all read</button>
+        </div>
+        <div id="notificationsList" style="font-size: 13px; color: var(--muted);">No incoming peer alerts yet.</div>
+      </div>
+
+      <div class="profile-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h2 style="font-size: 18px; font-weight: 800;" id="profileName">Verified Student</h2>
+            <p style="font-size: 13px; color: var(--muted);" id="profileCollege"></p>
+          </div>
+          <span id="milestonePct" class="brand-badge" style="margin:0;">75% Complete</span>
+        </div>
+
+        <div class="progress-track">
+          <div id="milestoneBar" class="progress-fill" style="width: 75%;"></div>
+        </div>
+
+        <h3 style="font-size: 14px; font-weight: 700; margin-bottom: 10px;">4-Milestone Trust Progress</h3>
+        <div id="milestoneList"></div>
+      </div>
+
+      <div class="profile-card">
+        <h3 style="font-size: 15px; font-weight: 800; margin-bottom: 10px;">My Active Rentals &amp; Locker PINs</h3>
+        <div id="myRentalsList" style="font-size: 13px; color: var(--muted);">No active bookings yet. Reserve any item from the campus feed.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button class="nav-btn active" data-tab="explore">Explore Feed</button>
+    <button class="nav-btn" id="openListModalBtn">+ List Item</button>
+    <button class="nav-btn" data-tab="profile">Profile (3/4)</button>
+  </nav>
+
+  <!-- Request Needed Gear Modal -->
+  <div id="requestModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="font-size:18px; font-weight:800;">Broadcast Gear Request</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeRequestModal">Close</button>
+      </div>
+
+      <label class="field-label">What gear do you need?</label>
+      <input id="reqTitle" class="input" placeholder="e.g., ESP32 Microcontroller or Casio fx-991EX" style="margin-bottom:10px;" />
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+        <div>
+          <label class="field-label">Category</label>
+          <select id="reqCat" class="input">
+            <option>Calculators</option>
+            <option>Lab Kits</option>
+            <option>Hardware</option>
+            <option>Textbooks</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Offered Rate (₹/day)</label>
+          <input id="reqPrice" class="input" type="number" min="10" value="40" />
+        </div>
+      </div>
+
+      <label class="field-label">Lab / Exam Timing &amp; Handoff Note</label>
+      <input id="reqNotes" class="input" placeholder="e.g., Needed tomorrow 9 AM at Admin Block Locker" style="margin-bottom:14px;" />
+
+      <button type="button" class="btn btn-primary" id="submitRequestBtn">Notify Campus Peers</button>
+    </div>
+  </div>
+
+  <!-- Multi-Photo List Item Modal -->
+  <div id="listModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="font-size:18px; font-weight:800;">List Academic Gear</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeListModal">Close</button>
+      </div>
+
+      <label class="field-label">Item Title</label>
+      <input id="itemTitle" class="input" placeholder="e.g., Casio fx-991EX Scientific Calculator" style="margin-bottom:10px;" />
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+        <div>
+          <label class="field-label">Category</label>
+          <select id="itemCat" class="input">
+            <option>Calculators</option>
+            <option>Lab Kits</option>
+            <option>Hardware</option>
+            <option>Textbooks</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Daily Rate (₹)</label>
+          <input id="itemPrice" class="input" type="number" min="10" value="35" />
+        </div>
+      </div>
+
+      <label class="field-label">Handoff Mode (Smart Locker / Shuttle)</label>
+      <input id="itemHandoff" class="input" value="Smart Locker Station #04 · Box B-2" style="margin-bottom:10px;" />
+
+      <label class="field-label">Photos (Drag &amp; drop multiple images, tap thumbnail for cover)</label>
+      <div id="dropZone" class="drop-zone">
+        <div style="font-weight:700; font-size:13px;">Drop equipment photos here or click to browse</div>
+        <div style="font-size:11px; color:var(--muted); margin-top:4px;">Supports multiple JPG/PNG angles</div>
+        <input id="photoInput" type="file" accept="image/*" multiple class="hidden" />
+      </div>
+      <div id="thumbGrid" class="thumb-grid"></div>
+
+      <button type="button" class="btn btn-primary" id="publishItemBtn">Publish to Campus Feed</button>
+    </div>
+  </div>
+
+  <!-- Full-Screen Image Gallery Modal -->
+  <div id="galleryModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:560px; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong id="galleryTitle" style="font-size:15px;"></strong>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeGallery">Close</button>
+      </div>
+      <img id="galleryImg" src="" alt="Equipment inspection view" style="width:100%; max-height:360px; object-fit:contain; border-radius:12px; background:#0f172a;" />
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="galPrev">&larr; Prev Angle</button>
+        <span id="galCounter" style="font-size:12px; font-weight:700; color:var(--muted);"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="galNext">Next Angle &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const COLLEGES = [
+      { name: "VNRVJIET (Bachupally)", domain: "vnrvjiet.in", zone: "Bachupally – Kukatpally Cluster", shuttle: "Route 04 · Miyapur – Bachupally", locker: "Smart Locker #04 (Admin Block)" },
+      { name: "CBIT (Gandipet)", domain: "cbit.ac.in", zone: "Gandipet – Kokapet Cluster", shuttle: "Route 11 · Mehdipatnam – Gandipet", locker: "Smart Locker #09 (Canteen Plaza)" },
+      { name: "MGIT (Gandipet)", domain: "mgit.ac.in", zone: "Gandipet – Kokapet Cluster", shuttle: "Route 11 · Mehdipatnam – Gandipet", locker: "Smart Locker #10 (ECE Block)" },
+      { name: "JNTUH College of Engineering", domain: "jntuh.ac.in", zone: "Kukatpally Academic Hub", shuttle: "Route 01 · KPHB Metro Loop", locker: "Smart Locker #02 (Library Gate)" },
+      { name: "BITS Pilani Hyderabad Campus", domain: "hyderabad.bits-pilani.ac.in", zone: "Shamirpet – Jawaharnagar Cluster", shuttle: "Route 18 · Secunderabad – Shameerpet", locker: "Smart Locker #14 (Clock Tower)" },
+      { name: "Vasavi College of Engineering", domain: "vce.ac.in", zone: "Ibrahimbagh – Langar Houz Cluster", shuttle: "Route 09 · Tolichowki Corridor", locker: "Smart Locker #07 (Main Quad)" },
+      { name: "GRIET (Bachupally)", domain: "griet.ac.in", zone: "Bachupally – Kukatpally Cluster", shuttle: "Route 04 · Miyapur – Bachupally", locker: "Smart Locker #05 (Block 3)" },
+      { name: "CVR College of Engineering", domain: "cvr.ac.in", zone: "Ibrahimpatnam Cluster", shuttle: "Route 22 · LB Nagar Express", locker: "Smart Locker #19 (Central Plaza)" },
+      { name: "MLR Institute of Technology", domain: "mlrinstitutions.ac.in", zone: "Dundigal – Kompally Cluster", shuttle: "Route 15 · Suchitra – Dundigal", locker: "Smart Locker #12 (Innovation Hub)" },
+      { name: "IARE (Dundigal)", domain: "iare.ac.in", zone: "Dundigal – Kompally Cluster", shuttle: "Route 15 · Suchitra – Dundigal", locker: "Smart Locker #13 (Auditorium Bay)" },
+      { name: "CMR College of Engineering & Tech", domain: "cmrcet.ac.in", zone: "Kandlakoya – Kompally Cluster", shuttle: "Route 16 · Medchal Highway", locker: "Smart Locker #16 (Block A)" },
+      { name: "SNIST (Ghatkesar)", domain: "sreenidhi.edu.in", zone: "Ghatkesar – Uppal Corridor", shuttle: "Route 21 · Uppal Metro – Ghatkesar", locker: "Smart Locker #21 (Tech Park)" },
+      { name: "Anurag University", domain: "anurag.edu.in", zone: "Ghatkesar – Uppal Corridor", shuttle: "Route 21 · Uppal Metro – Ghatkesar", locker: "Smart Locker #22 (Library Foyer)" },
+      { name: "Vardhaman College of Engineering", domain: "vardhaman.org", zone: "Shamshabad Cluster", shuttle: "Route 25 · Aramghar – Shamshabad", locker: "Smart Locker #24 (Student Center)" },
+      { name: "Mahindra University", domain: "mahindrauniversity.edu.in", zone: "Bahadurpally – Jeedimetla Cluster", shuttle: "Route 06 · Kukatpally – Bahadurpally", locker: "Smart Locker #06 (E-Block)" },
+      { name: "IIIT Hyderabad", domain: "iiit.ac.in", zone: "Gachibowli IT Corridor", shuttle: "Route 08 · Lingampally – Gachibowli", locker: "Smart Locker #01 (Nilgiri Foyer)" },
+      { name: "University of Hyderabad", domain: "uohyd.ac.in", zone: "Gachibowli IT Corridor", shuttle: "Route 08 · Lingampally – Gachibowli", locker: "Smart Locker #03 (Shopping Complex)" },
+      { name: "Osmania University College of Engg", domain: "osmania.ac.in", zone: "Central Tarnaka – OU Cluster", shuttle: "Route 03 · Tarnaka Metro Gate", locker: "Smart Locker #18 (Main Porch)" },
+      { name: "MVSR Engineering College", domain: "mvsrec.edu.in", zone: "Nadergul – LB Nagar Cluster", shuttle: "Route 23 · LB Nagar – Nadergul", locker: "Smart Locker #20 (Mechanical Block)" },
+      { name: "Muffakham Jah College (MJCET)", domain: "mjcollege.ac.in", zone: "Banjara Hills Central Cluster", shuttle: "Route 02 · Panjagutta Metro", locker: "Smart Locker #08 (North Gate)" },
+      { name: "Stanley College of Engineering", domain: "stanley.edu.in", zone: "Abids – Central Cluster", shuttle: "Route 05 · Nampally – Abids", locker: "Smart Locker #11 (Lobby)" },
+      { name: "Methodist College of Engineering", domain: "methodist.edu.in", zone: "Abids – Central Cluster", shuttle: "Route 05 · Nampally – Abids", locker: "Smart Locker #15 (Block B)" },
+      { name: "KMIT (Narayanguda)", domain: "kmit.in", zone: "Narayanguda – Central Cluster", shuttle: "Route 07 · Narayanaguda Metro", locker: "Smart Locker #17 (Auditorium)" },
+      { name: "NGIT (Uppal)", domain: "ngit.ac.in", zone: "Ghatkesar – Uppal Corridor", shuttle: "Route 20 · Uppal Ring Road", locker: "Smart Locker #23 (Academic Block)" },
+      { name: "BVRIT Hyderabad (Bachupally)", domain: "bvrithyderabad.edu.in", zone: "Bachupally – Kukatpally Cluster", shuttle: "Route 04 · Miyapur – Bachupally", locker: "Smart Locker #25 (Main Gate)" },
+      { name: "BVRIT Narsapur", domain: "bvrit.ac.in", zone: "North Corridor Cluster", shuttle: "Route 17 · Bachupally – Narsapur", locker: "Smart Locker #26 (Vishnu Square)" },
+      { name: "GNITS (Shaikpet)", domain: "gnits.ac.in", zone: "Gachibowli – Tolichowki Cluster", shuttle: "Route 10 · Raidurg Metro", locker: "Smart Locker #27 (Admin Wing)" },
+      { name: "Guru Nanak Institutions", domain: "gniindia.org", zone: "Ibrahimpatnam Cluster", shuttle: "Route 22 · LB Nagar Express", locker: "Smart Locker #28 (Central Hub)" },
+      { name: "TKR College of Engineering", domain: "tkrcet.ac.in", zone: "Meerpet – LB Nagar Cluster", shuttle: "Route 24 · LB Nagar – Meerpet", locker: "Smart Locker #29 (Block 1)" },
+      { name: "St. Martin's Engineering College", domain: "stmartins.ac.in", zone: "Kompally – Dhulapally Cluster", shuttle: "Route 15 · Suchitra – Kompally", locker: "Smart Locker #30 (Library Gate)" },
+      { name: "Malla Reddy Engineering College", domain: "mrec.ac.in", zone: "Maisammaguda – Kompally Cluster", shuttle: "Route 16 · Medchal Highway", locker: "Smart Locker #31 (Main Canteen)" },
+      { name: "GITAM Hyderabad", domain: "gitam.edu", zone: "Rudraram – Patancheru Cluster", shuttle: "Route 12 · Miyapur – Patancheru", locker: "Smart Locker #32 (Knowledge Center)" },
+      { name: "KL University Hyderabad", domain: "kluniversity.in", zone: "Aziznagar – Moinabad Cluster", shuttle: "Route 14 · Mehdipatnam – Moinabad", locker: "Smart Locker #33 (Block A)" },
+      { name: "ICFAI Tech (IFHE)", domain: "icfai.org", zone: "Shankarpally Corridor", shuttle: "Route 13 · Gachibowli – Shankarpally", locker: "Smart Locker #34 (Academic Quad)" },
+      { name: "Woxsen University", domain: "woxsen.edu.in", zone: "Sadashivpet – West Corridor", shuttle: "Route 19 · Patancheru Express", locker: "Smart Locker #35 (Admin Hub)" },
+      { name: "NMIMS Hyderabad", domain: "nmims.edu", zone: "Jadcherla – South Corridor", shuttle: "Route 26 · Shamshabad Express", locker: "Smart Locker #36 (Student Lounge)" }
+    ];
+
+    const BLOCKED_DOMAINS = ["gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com", "proton.me", "protonmail.com", "live.com"];
+
+    function makeSvgCard(label, subtitle, bg1, bg2) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
+        <rect width="600" height="380" fill="url(#g)"/>
+        <rect x="36" y="36" width="528" height="308" rx="22" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)"/>
+        <text x="300" y="180" fill="#ffffff" font-family="system-ui,sans-serif" font-size="28" font-weight="800" text-anchor="middle">${label}</text>
+        <text x="300" y="218" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="16" font-weight="600" text-anchor="middle">${subtitle}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const STORAGE_KEY = "campus_loop_shared_v2";
+    const savedStore = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+
+    const state = {
+      email: "",
+      selectedCollege: COLLEGES[0],
+      activeCategory: "All",
+      carouselIndex: {},
+      uploadedPhotos: [],
+      coverIdx: 0,
+      gallery: { title: "", photos: [], index: 0 },
+      rentals: [],
+      touchStartX: 0,
+      milestones: [
+        { id: 1, label: "Institutional Email & 6-Digit OTP Verified", done: true },
+        { id: 2, label: "Greater Hyderabad Campus Zone & Shuttle Bound", done: true },
+        { id: 3, label: "Smart Locker Pickup PIN Preferences Configured", done: true },
+        { id: 4, label: "First Rental Booking, Request, or Listing Completed", done: false }
+      ],
+      notifications: (savedStore && savedStore.notifications) || [
+        {
+          id: "notif-seed-1",
+          recipient: "25071a04r8@vnrvjiet.in",
+          title: "Drop-Off Alert: Casio fx-991EX ClassWiz",
+          message: "25071a04m2@vnrvjiet.in reserved your calculator. Drop it at Smart Locker #04 · Box B-2.",
+          pin: 4829,
+          read: false
+        }
+      ],
+      requests: (savedStore && savedStore.requests) || [
+        {
+          id: "req-1",
+          college: "VNRVJIET (Bachupally)",
+          category: "Lab Kits",
+          title: "8051 Microcontroller & Keil Programmer Kit",
+          notes: "Needed tomorrow 10 AM – 1 PM for Embedded Systems lab.",
+          offered_price: 50,
+          requester: "25071a04m3@vnrvjiet.in",
+          fulfilled: false
+        },
+        {
+          id: "req-2",
+          college: "CBIT (Gandipet)",
+          category: "Calculators",
+          title: "Casio fx-991ES Plus / ClassWiz Calculator",
+          notes: "Needed for Mid-2 Engineering Mathematics exam.",
+          offered_price: 30,
+          requester: "160123735012@cbit.ac.in",
+          fulfilled: false
+        }
+      ],
+      items: (savedStore && savedStore.items) || [
+        {
+          id: "item-1",
+          college: "VNRVJIET (Bachupally)",
+          category: "Calculators",
+          title: "Casio fx-991EX ClassWiz Scientific Calculator",
+          desc: "Exam-approved non-programmable calculator with solar + battery backup and slide case.",
+          price: 30,
+          lender: "25071a04r8@vnrvjiet.in",
+          handoff: "Smart Locker #04 · Box B-2",
+          photos: [
+            makeSvgCard("Casio fx-991EX ClassWiz", "Front Keypad · Verified Working", "#0f766e", "#115e59"),
+            makeSvgCard("Protective Slide Case", "Back Solar Cell & Serial Tag", "#1e293b", "#334155")
+          ]
+        },
+        {
+          id: "item-2",
+          college: "VNRVJIET (Bachupally)",
+          category: "Lab Kits",
+          title: "Digital Logic & Breadboard Trainer Kit",
+          desc: "830-point solderless breadboard, 74xx logic ICs, jumper wires, and 5V regulated supply.",
+          price: 55,
+          lender: "25071a04m5@vnrvjiet.in",
+          handoff: "Route 04 · Miyapur – Bachupally Shuttle",
+          photos: [
+            makeSvgCard("Digital Logic Breadboard Kit", "Includes 7400/7408/7432 Gates", "#0369a1", "#075985"),
+            makeSvgCard("Jumper Wire & IC Organizer", "Tested on Lab Oscilloscope", "#1d4ed8", "#1e3a8a")
+          ]
+        },
+        {
+          id: "item-3",
+          college: "CBIT (Gandipet)",
+          category: "Hardware",
+          title: "Arduino Uno R3 + Ultrasonic & IR Sensor Pack",
+          desc: "Complete microcontroller mini-project bundle with USB cable, servo motor, and HC-SR04.",
+          price: 65,
+          lender: "160123733041@cbit.ac.in",
+          handoff: "Smart Locker #09 · Canteen Plaza",
+          photos: [
+            makeSvgCard("Arduino Uno R3 + Sensors", "USB Cable & Breadboard Included", "#b45309", "#78350f"),
+            makeSvgCard("Sensor Module Close-Up", "HC-SR04 + SG90 Micro Servo", "#374151", "#111827")
+          ]
+        },
+        {
+          id: "item-4",
+          college: "JNTUH College of Engineering",
+          category: "Textbooks",
+          title: "Signals & Systems (Oppenheim) + Lab Manual",
+          desc: "Clean paperback edition with solved previous mid-semester question papers.",
+          price: 25,
+          lender: "23011a0419@jntuh.ac.in",
+          handoff: "Smart Locker #02 · Library Gate",
+          photos: [
+            makeSvgCard("Signals & Systems · Oppenheim", "2nd Edition · Clean Pages", "#4338ca", "#312e81")
+          ]
+        }
+      ]
+    };
+
+    function persistSharedStore() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        items: state.items,
+        requests: state.requests,
+        notifications: state.notifications
+      }));
+    }
+
+    function updateConnectivityUI() {
+      const bar = document.getElementById("netBar");
+      const text = document.getElementById("netText");
+      if (navigator.onLine) {
+        bar.classList.remove("offline");
+        text.textContent = "Online · Campus Loop Wi-Fi Sync Active";
+      } else {
+        bar.classList.add("offline");
+        text.textContent = "Offline Mode · Viewing Cached Campus Inventory";
+      }
+    }
+    window.addEventListener("online", updateConnectivityUI);
+    window.addEventListener("offline", updateConnectivityUI);
+    updateConnectivityUI();
+
+    const emailInput = document.getElementById("collegeEmail");
+    const gateError = document.getElementById("gateError");
+    const otpBoxes = [...document.querySelectorAll(".otp-box")];
+
+    function showGateError(msg) {
+      gateError.textContent = msg;
+      gateError.classList.remove("hidden");
+    }
+
+    document.getElementById("fillDemoEmail").addEventListener("click", () => {
+      emailInput.value = "25071a04r8@vnrvjiet.in";
+      gateError.classList.add("hidden");
+    });
+
+    document.getElementById("sendOtpBtn").addEventListener("click", () => {
+      const val = emailInput.value.trim().toLowerCase();
+      gateError.classList.add("hidden");
+      if (!val.includes("@")) return showGateError("Enter a valid institutional email address.");
+      const domain = val.split("@")[1];
+      if (BLOCKED_DOMAINS.includes(domain)) {
+        return showGateError(`Personal email domain (@${domain}) is blocked. Use a certified Hyderabad college email.`);
+      }
+      const matchedCollege = COLLEGES.find(c => domain === c.domain || domain.endsWith("." + c.domain));
+      if (!matchedCollege) {
+        return showGateError(`@${domain} is not in the 36 certified Greater Hyderabad college registry.`);
+      }
+      state.email = val;
+      state.selectedCollege = matchedCollege;
+      document.getElementById("stepEmail").classList.add("hidden");
+      document.getElementById("stepOtp").classList.remove("hidden");
+      document.getElementById("otpBanner").textContent = `6-digit OTP sent to ${val} (${matchedCollege.name})`;
+      otpBoxes[0].focus();
+    });
+
+    otpBoxes.forEach((box, idx) => {
+      box.addEventListener("input", () => {
+        box.value = box.value.replace(/\D/g, "");
+        if (box.value && idx < otpBoxes.length - 1) otpBoxes[idx + 1].focus();
+      });
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !box.value && idx > 0) otpBoxes[idx - 1].focus();
+      });
+    });
+
+    document.getElementById("fillDemoOtp").addEventListener("click", () => {
+      "582194".split("").forEach((digit, i) => { otpBoxes[i].value = digit; });
+      gateError.classList.add("hidden");
+    });
+
+    document.getElementById("backToEmail").addEventListener("click", () => {
+      document.getElementById("stepOtp").classList.add("hidden");
+      document.getElementById("stepEmail").classList.remove("hidden");
+      gateError.classList.add("hidden");
+    });
+
+    document.getElementById("verifyOtpBtn").addEventListener("click", () => {
+      const code = otpBoxes.map(b => b.value).join("");
+      if (code.length !== 6) return showGateError("Enter all 6 digits of your verification OTP.");
+      document.getElementById("authGate").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      document.getElementById("bottomNav").classList.remove("hidden");
+      initApp();
+    });
+
+    function initApp() {
+      const select = document.getElementById("collegeSelect");
+      select.innerHTML = COLLEGES.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+      select.value = state.selectedCollege.name;
+      select.addEventListener("change", () => {
+        state.selectedCollege = COLLEGES.find(c => c.name === select.value);
+        renderWithShimmer();
+      });
+
+      document.getElementById("verifiedUserTag").textContent = `Verified: ${state.email}`;
+      document.getElementById("profileName").textContent = state.email.split("@")[0].toUpperCase();
+      document.getElementById("profileCollege").textContent = `${state.selectedCollege.name} · ${state.selectedCollege.zone}`;
+
+      document.querySelectorAll("#categoryChips .chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll("#categoryChips .chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          state.activeCategory = chip.dataset.cat;
+          renderWithShimmer();
+        });
+      });
+
+      document.getElementById("alertsPillBtn").addEventListener("click", () => switchTab("profile"));
+      document.getElementById("markReadBtn").addEventListener("click", () => {
+        state.notifications.forEach(n => { if (n.recipient === state.email) n.read = true; });
+        persistSharedStore();
+        renderProfile();
+      });
+
+      renderZoneStrip();
+      renderRequests();
+      renderFeed();
+      renderProfile();
+    }
+
+    function renderZoneStrip() {
+      const c = state.selectedCollege;
+      document.getElementById("zoneStrip").innerHTML = `
+        <div class="zone-pill">Academic Zone<strong>${c.zone}</strong></div>
+        <div class="zone-pill">Shuttle Handoff Corridor<strong>${c.shuttle}</strong></div>
+        <div class="zone-pill">Smart Locker Bay<strong>${c.locker}</strong></div>
+      `;
+    }
+
+    function renderWithShimmer() {
+      renderZoneStrip();
+      renderRequests();
+      const grid = document.getElementById("feedGrid");
+      grid.innerHTML = `<div class="shimmer-card"></div><div class="shimmer-card"></div><div class="shimmer-card"></div>`;
+      setTimeout(renderFeed, 280);
+    }
+
+    function renderRequests() {
+      const box = document.getElementById("requestsList");
+      const openReqs = state.requests
+        .filter(r => !r.fulfilled)
+        .sort((a, b) => (a.college === state.selectedCollege.name ? -1 : 1));
+
+      if (openReqs.length === 0) {
+        box.innerHTML = `<div style="font-size:12px; color:var(--muted);">No open gear requests right now. Need something specific? Click "+ Request Gear".</div>`;
+        return;
+      }
+
+      box.innerHTML = openReqs.map(r => `
+        <div class="request-card">
+          <div>
+            <span class="request-tag">Needed · ${r.college.split(" ")[0]}</span>
+            <div style="font-weight:700; font-size:14px;">${r.title}</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${r.notes}</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid var(--border);">
+            <strong style="font-size:13px;">₹${r.offered_price}/day</strong>
+            <button type="button" class="btn btn-primary btn-sm" onclick="fulfillRequest('${r.id}')">I Have This · Fulfill</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.fulfillRequest = function(reqId) {
+      const reqItem = state.requests.find(r => r.id === reqId);
+      if (!reqItem || reqItem.fulfilled) return;
+
+      reqItem.fulfilled = true;
+      const handoff = state.selectedCollege.locker;
+      const pin = Math.floor(1000 + Math.random() * 9000);
+
+      state.items.unshift({
+        id: "item-" + Date.now(),
+        college: reqItem.college,
+        category: reqItem.category,
+        title: reqItem.title,
+        desc: `Fulfilled campus request for ${reqItem.requester} by ${state.email}.`,
+        price: reqItem.offered_price,
+        lender: state.email,
+        handoff,
+        photos: [makeSvgCard(reqItem.title, `Fulfilled by ${state.email}`, "#0f766e", "#115e59")]
+      });
+
+      state.notifications.unshift({
+        id: "notif-" + Date.now(),
+        recipient: reqItem.requester,
+        title: `Request Matched: ${reqItem.title}`,
+        message: `${state.email} has your requested gear ready at ${handoff}. Pickup PIN: #${pin}.`,
+        pin,
+        read: false
+      });
+
+      state.milestones[3].done = true;
+      persistSharedStore();
+      renderRequests();
+      renderFeed();
+      renderProfile();
+    };
+
+    function renderFeed() {
+      const grid = document.getElementById("feedGrid");
+      const filtered = state.items.filter(item => state.activeCategory === "All" || item.category === state.activeCategory);
+      filtered.sort((a, b) => (a.college === state.selectedCollege.name ? -1 : 1));
+
+      grid.innerHTML = filtered.map(item => {
+        const idx = state.carouselIndex[item.id] || 0;
+        const hasMulti = item.photos.length > 1;
+        return `
+          <article class="card">
+            <div class="carousel" ontouchstart="handleTouchStart(event)" ontouchend="handleTouchEnd(event, '${item.id}')">
+              <img src="${item.photos[idx]}" alt="${item.title}" onclick="openGallery('${item.id}')" />
+              <span class="photo-badge">${idx + 1}/${item.photos.length} photos</span>
+              ${hasMulti ? `
+                <button class="car-btn car-prev" onclick="stepCarousel('${item.id}', -1)">&lsaquo;</button>
+                <button class="car-btn car-next" onclick="stepCarousel('${item.id}', 1)">&rsaquo;</button>
+                <div class="car-dots">
+                  ${item.photos.map((_, i) => `<span class="car-dot ${i === idx ? "active" : ""}"></span>`).join("")}
+                </div>
+              ` : ""}
+            </div>
+            <div class="card-body">
+              <div class="card-meta">
+                <span>${item.category}</span>
+                <span>${item.college === state.selectedCollege.name ? "Your Campus" : item.college.split(" ")[0]}</span>
+              </div>
+              <div class="card-title">${item.title}</div>
+              <p class="card-desc">${item.desc}</p>
+              <div class="handoff-tag"><strong>Handoff:</strong> ${item.handoff}</div>
+              <div class="card-footer">
+                <div class="price">₹${item.price} <span>/ day</span></div>
+                <button class="btn btn-primary btn-sm" onclick="reserveItem('${item.id}')">Reserve Gear</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.handleTouchStart = function(e) {
+      state.touchStartX = e.changedTouches[0].screenX;
+    };
+
+    window.handleTouchEnd = function(e, itemId) {
+      const diff = e.changedTouches[0].screenX - state.touchStartX;
+      if (Math.abs(diff) > 35) stepCarousel(itemId, diff < 0 ? 1 : -1);
+    };
+
+    window.stepCarousel = function(itemId, delta) {
+      const item = state.items.find(i => i.id === itemId);
+      const cur = state.carouselIndex[itemId] || 0;
+      state.carouselIndex[itemId] = (cur + delta + item.photos.length) % item.photos.length;
+      renderFeed();
+    };
+
+    window.openGallery = function(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      state.gallery = { title: item.title, photos: item.photos, index: state.carouselIndex[itemId] || 0 };
+      updateGalleryModal();
+      document.getElementById("galleryModal").classList.remove("hidden");
+    };
+
+    function updateGalleryModal() {
+      const { title, photos, index } = state.gallery;
+      document.getElementById("galleryTitle").textContent = title;
+      document.getElementById("galleryImg").src = photos[index];
+      document.getElementById("galCounter").textContent = `Photo ${index + 1} of ${photos.length}`;
+    }
+
+    document.getElementById("galPrev").addEventListener("click", () => {
+      const len = state.gallery.photos.length;
+      state.gallery.index = (state.gallery.index - 1 + len) % len;
+      updateGalleryModal();
+    });
+    document.getElementById("galNext").addEventListener("click", () => {
+      const len = state.gallery.photos.length;
+      state.gallery.index = (state.gallery.index + 1) % len;
+      updateGalleryModal();
+    });
+    document.getElementById("closeGallery").addEventListener("click", () => {
+      document.getElementById("galleryModal").classList.add("hidden");
+    });
+
+    window.reserveItem = function(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      const pin = Math.floor(1000 + Math.random() * 9000);
+      state.rentals.unshift({ title: item.title, handoff: item.handoff, pin });
+
+      state.notifications.unshift({
+        id: "notif-" + Date.now(),
+        recipient: item.lender,
+        title: `Drop-Off Alert: ${item.title}`,
+        message: `${state.email} reserved your gear. Place it at ${item.handoff} using Locker PIN #${pin}.`,
+        pin,
+        read: false
+      });
+
+      state.milestones[3].done = true;
+      persistSharedStore();
+      renderProfile();
+      switchTab("profile");
+    };
+
+    function renderProfile() {
+      const doneCount = state.milestones.filter(m => m.done).length;
+      const pct = Math.round((doneCount / state.milestones.length) * 100);
+      document.getElementById("milestonePct").textContent = `${pct}% Complete`;
+      document.getElementById("milestoneBar").style.width = `${pct}%`;
+      document.querySelector('[data-tab="profile"]').textContent = `Profile (${doneCount}/4)`;
+
+      const myAlerts = state.notifications.filter(n => n.recipient === state.email);
+      const unreadCount = myAlerts.filter(n => !n.read).length;
+      const pill = document.getElementById("alertsPillBtn");
+      pill.textContent = `Alerts (${unreadCount})`;
+      pill.classList.toggle("has-unread", unreadCount > 0);
+
+      const notifBox = document.getElementById("notificationsList");
+      if (myAlerts.length > 0) {
+        notifBox.innerHTML = myAlerts.map(n => `
+          <div class="milestone-item ${n.read ? "" : "notif-unread"}">
+            <div>
+              <strong>${n.title}</strong>
+              <div style="font-size:12px;">${n.message}</div>
+            </div>
+            <span class="brand-badge" style="margin:0;">PIN: ${n.pin}</span>
+          </div>
+        `).join("");
+      } else {
+        notifBox.textContent = "No incoming peer alerts yet. When a classmate reserves your gear or fulfills your request, it appears here.";
+      }
+
+      document.getElementById("milestoneList").innerHTML = state.milestones.map(m => `
+        <div class="milestone-item ${m.done ? "milestone-done" : ""}">
+          <span>${m.done ? "✓" : "○"} ${m.label}</span>
+          <strong>${m.done ? "Completed" : "Pending"}</strong>
+        </div>
+      `).join("");
+
+      if (state.rentals.length > 0) {
+        document.getElementById("myRentalsList").innerHTML = state.rentals.map(r => `
+          <div class="milestone-item milestone-done">
+            <div>
+              <strong>${r.title}</strong>
+              <div style="font-size:12px;">${r.handoff}</div>
+            </div>
+            <span class="brand-badge" style="margin:0;">PIN: ${r.pin}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.getElementById("exploreView").classList.toggle("hidden", tab !== "explore");
+      document.getElementById("profileView").classList.toggle("hidden", tab !== "profile");
+    }
+    document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Request Gear Modal
+    const requestModal = document.getElementById("requestModal");
+    document.getElementById("openRequestModalBtn").addEventListener("click", () => requestModal.classList.remove("hidden"));
+    document.getElementById("closeRequestModal").addEventListener("click", () => requestModal.classList.add("hidden"));
+
+    document.getElementById("submitRequestBtn").addEventListener("click", () => {
+      const title = document.getElementById("reqTitle").value.trim();
+      if (!title) return;
+
+      state.requests.unshift({
+        id: "req-" + Date.now(),
+        college: state.selectedCollege.name,
+        category: document.getElementById("reqCat").value,
+        title,
+        notes: document.getElementById("reqNotes").value.trim() || "Needed for upcoming lab/exam.",
+        offered_price: Number(document.getElementById("reqPrice").value) || 35,
+        requester: state.email,
+        fulfilled: false
+      });
+
+      state.milestones[3].done = true;
+      persistSharedStore();
+      document.getElementById("reqTitle").value = "";
+      document.getElementById("reqNotes").value = "";
+      requestModal.classList.add("hidden");
+      renderRequests();
+      renderProfile();
+    });
+
+    // Multi-Photo List Item Modal
+    const listModal = document.getElementById("listModal");
+    const dropZone = document.getElementById("dropZone");
+    const photoInput = document.getElementById("photoInput");
+
+    document.getElementById("openListModalBtn").addEventListener("click", () => {
+      document.getElementById("itemHandoff").value = state.selectedCollege.locker;
+      listModal.classList.remove("hidden");
+    });
+    document.getElementById("closeListModal").addEventListener("click", () => listModal.classList.add("hidden"));
+
+    dropZone.addEventListener("click", () => photoInput.click());
+    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      handleFiles(e.dataTransfer.files);
+    });
+    photoInput.addEventListener("change", (e) => handleFiles(e.target.files));
+
+    function handleFiles(fileList) {
+      [...fileList].forEach(file => {
+        if (!file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          state.uploadedPhotos.push(ev.target.result);
+          renderThumbs();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderThumbs() {
+      document.getElementById("thumbGrid").innerHTML = state.uploadedPhotos.map((src, i) => `
+        <div class="thumb ${i === state.coverIdx ? "cover" : ""}" onclick="setCover(${i})">
+          <img src="${src}" alt="Upload preview ${i + 1}" />
+          ${i === state.coverIdx ? "<span>COVER</span>" : ""}
+        </div>
+      `).join("");
+    }
+
+    window.setCover = function(idx) {
+      state.coverIdx = idx;
+      renderThumbs();
+    };
+
+    document.getElementById("publishItemBtn").addEventListener("click", () => {
+      const title = document.getElementById("itemTitle").value.trim();
+      if (!title) return;
+      const category = document.getElementById("itemCat").value;
+      const price = Number(document.getElementById("itemPrice").value) || 30;
+      const handoff = document.getElementById("itemHandoff").value.trim() || state.selectedCollege.locker;
+
+      let photos = [...state.uploadedPhotos];
+      if (photos.length > 0 && state.coverIdx > 0) {
+        const [cover] = photos.splice(state.coverIdx, 1);
+        photos.unshift(cover);
+      }
+      if (photos.length === 0) {
+        photos = [makeSvgCard(title, `${state.selectedCollege.name} · Verified Gear`, "#0f766e", "#1e293b")];
+      }
+
+      state.items.unshift({
+        id: "item-" + Date.now(),
+        college: state.selectedCollege.name,
+        category,
+        title,
+        desc: `Listed by ${state.email} for peer-to-peer campus exchange.`,
+        price,
+        lender: state.email,
+        handoff,
+        photos
+      });
+
+      state.uploadedPhotos = [];
+      state.coverIdx = 0;
+      document.getElementById("itemTitle").value = "";
+      document.getElementById("thumbGrid").innerHTML = "";
+      state.milestones[3].done = true;
+      persistSharedStore();
+
+      listModal.classList.add("hidden");
+      renderProfile();
+      switchTab("explore");
+      renderFeed();
+    });
+  </script>
+</body>
+</html>
